@@ -38,9 +38,14 @@
 #
 # On exit, the objects fetched THIS run are merged into yfantasy.json (a
 # fetched object replaces the stored one with the same videoId), sorted by
-# videoId, highest first. If the feed can't be read, or yfantasy.json exists
-# but isn't a JSON array, the script exits non-zero and leaves yfantasy.json
-# untouched.
+# videoId, highest first.
+#
+# Exit status:
+#   0  every planned fetch succeeded (or there was nothing to fetch).
+#   1  nothing was done, yfantasy.json is untouched: the feed couldn't be
+#      read, yfantasy.json exists but isn't a JSON array, or the merge failed.
+#   2  some fetches failed or weren't tried; what was fetched is still
+#      written to yfantasy.json.
 #
 # Requires: bash, curl, jq
 #
@@ -128,6 +133,7 @@ PLAN="$(jq -rn --slurpfile stored "$STORED_FILE" --slurpfile feed "$FEED_FILE" -
     end
 ')" || { echo "ERROR: could not compare the feed with ${OUTPUT_FILE}" >&2; exit 1; }
 
+PLANNED="$(grep -c . <<< "$PLAN")"
 NEW=0
 REFETCHED=0
 FAILED=0
@@ -167,22 +173,26 @@ while read -r id reason detail; do
   fi
 done <<< "$PLAN"
 
-echo "Fetched ${NEW} new and re-fetched ${REFETCHED} stored video(s); ${FAILED} failed." >&2
+NOT_TRIED=$((PLANNED - NEW - REFETCHED - FAILED))
+echo "Planned ${PLANNED} fetch(es): ${NEW} new and ${REFETCHED} re-fetched video(s), ${FAILED} failed, ${NOT_TRIED} not tried." >&2
 
 if [[ $((NEW + REFETCHED)) -eq 0 && -f "$OUTPUT_FILE" ]]; then
   echo "Nothing new collected; ${OUTPUT_FILE} left unchanged." >&2
-  exit 0
+else
+  # Merge: stored objects first, then the fetched ones, so a fetched object
+  # overwrites the stored one with the same videoId; then sort highest first.
+  if ! jq -s '
+    reduce (.[0][], .[1:][]) as $video ({}; .[$video.videoId] = $video)
+    | [.[]] | sort_by(.videoId | tonumber) | reverse
+  ' "$STORED_FILE" "$FETCHED_FILE" > "${OUTPUT_FILE}.new"; then
+    echo "ERROR: could not merge the fetched videos; ${OUTPUT_FILE} left unchanged." >&2
+    exit 1
+  fi
+  mv "${OUTPUT_FILE}.new" "$OUTPUT_FILE"
+  echo "Wrote $(jq 'length' "$OUTPUT_FILE") item(s) to ${OUTPUT_FILE}" >&2
 fi
 
-# Merge: stored objects first, then the fetched ones, so a fetched object
-# overwrites the stored one with the same videoId; then sort highest first.
-if ! jq -s '
-  reduce (.[0][], .[1:][]) as $video ({}; .[$video.videoId] = $video)
-  | [.[]] | sort_by(.videoId | tonumber) | reverse
-' "$STORED_FILE" "$FETCHED_FILE" > "${OUTPUT_FILE}.new"; then
-  echo "ERROR: could not merge the fetched videos; ${OUTPUT_FILE} left unchanged." >&2
-  exit 1
+if [[ $((FAILED + NOT_TRIED)) -gt 0 ]]; then
+  echo "ERROR: $((FAILED + NOT_TRIED)) of ${PLANNED} planned fetch(es) did not succeed; see the warnings above." >&2
+  exit 2
 fi
-mv "${OUTPUT_FILE}.new" "$OUTPUT_FILE"
-
-echo "Wrote $(jq 'length' "$OUTPUT_FILE") item(s) to ${OUTPUT_FILE}" >&2

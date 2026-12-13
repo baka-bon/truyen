@@ -55,15 +55,26 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Fails the job when any fetch fails (exit 2) or nothing could be done
+      # (exit 1). The steps below still run after a failure, so the videos
+      # that were fetched get committed, and the job still ends as failed.
       - name: Collect videos
+        id: collect
         env:
           START_ID: ${{ inputs.start_id }}
         run: ./yfantasy-collect.sh ${START_ID:+"$START_ID"}
 
       - name: Summarize changes
+        if: ${{ !cancelled() }}
+        env:
+          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
         run: |
           {
             echo "### yfantasy.json"
+            if [[ "$COLLECT_OUTCOME" != "success" ]]; then
+              echo "**Collecting failed: some videos weren't fetched. See the Collect videos log.**"
+              echo
+            fi
             if [[ "$PUBLISH" != "true" ]]; then
               echo "_Check run: nothing is committed._"
             fi
@@ -81,7 +92,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit and push
-        if: env.PUBLISH == 'true'
+        if: ${{ !cancelled() && env.PUBLISH == 'true' }}
         run: |
           git add yfantasy.json
           if git diff --cached --quiet; then
