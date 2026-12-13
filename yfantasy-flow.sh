@@ -23,7 +23,7 @@
 #             speechLanguage, hasHumanSpeech
 # Curly single quotes (‘ ’) in the title are normalized to a plain '.
 #
-# Requires: bash, curl, uuidgen, sed, jq
+# Requires: bash, curl, uuidgen (or Linux's /proc/sys/kernel/random/uuid), sed, jq
 #
 set -euo pipefail
 
@@ -55,7 +55,13 @@ fi
 
 # A random per-guest token. It is sent both as a cookie and (at auth time) in the
 # body, and it becomes the identity of the throwaway anonymous account.
-TOKEN="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+# uuidgen isn't installed everywhere (e.g. GitHub's Ubuntu runners), so Linux's
+# kernel UUID source is the fallback.
+if command -v uuidgen >/dev/null 2>&1; then
+  TOKEN="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+else
+  TOKEN="$(cat /proc/sys/kernel/random/uuid)"
+fi
 COOKIE="your-fantasy-single-video-buyer-token=${TOKEN}"
 
 if [[ "$VERBOSE" -eq 1 ]]; then
