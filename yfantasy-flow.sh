@@ -81,9 +81,13 @@ fi
 #               2 — a non-2xx there is a real, permanent rejection: the video
 #               or segment doesn't exist, so retrying would be pointless).
 # Runs curl and exits the script with an error if every attempt returns a
-# non-2xx HTTP status. When VERBOSE=1, also prints the label, response body
-# and HTTP status for each attempt as it runs. On success the response body
-# is left in the global $RESPONSE_BODY for the caller to parse.
+# non-2xx HTTP status; the error shows who answered (Cloudflare or the site
+# itself, from the response headers) and the start of the response body.
+# When VERBOSE=1, also prints the label, response body and HTTP status for
+# each attempt as it runs. On success the response body is left in the
+# global $RESPONSE_BODY for the caller to parse.
+HEADERS_FILE="$(mktemp)"
+trap 'rm -f "$HEADERS_FILE"' EXIT
 request() {
   local retry_mode="$1"; shift
   local label="$1"; shift
@@ -107,7 +111,8 @@ request() {
     # timeout — not just a bad HTTP status) from tripping `set -e` and
     # killing the script outright; it falls through to the same retry path
     # below as any other failed attempt instead.
-    raw="$(curl -s -w '\n%{http_code}' "$@" || true)"
+    : > "$HEADERS_FILE"
+    raw="$(curl -s -D "$HEADERS_FILE" -w '\n%{http_code}' "$@" || true)"
     status="${raw##*$'\n'}"
     body="${raw%$'\n'*}"
     # curl itself failing (connection refused, DNS, timeout) leaves $status
@@ -138,6 +143,10 @@ request() {
   done
 
   echo "ERROR: ${label} failed with HTTP ${status_display} after ${max_attempts} attempt(s)" >&2
+  local headers
+  headers="$(grep -i -E '^(server|cf-mitigated|cf-ray|content-type):' "$HEADERS_FILE" | tr -d '\r' | tr '\n' ' ' || true)"
+  echo "  response headers: ${headers:-<none>}" >&2
+  echo "  response body: $(printf '%s' "$body" | tr -s '[:space:]' ' ' | cut -c1-300)" >&2
   exit 1
 }
 
