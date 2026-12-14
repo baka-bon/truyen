@@ -148,63 +148,69 @@ CONSECUTIVE_FAILURES=0
 
 # ---------------------------------------------------------------------------
 # Option C: Register once, reuse session across all videos.
-# We generate a buyer token, call guest-first-unlock + auth/anonymous once
-# for the first planned video, then pass TOKEN+SESSION to every subsequent
-# yfantasy-flow.sh call (which skips /api/auth/anonymous).
+# We call auth/anonymous once for the first planned video, then pass
+# TOKEN+SESSION to every subsequent yfantasy-flow.sh call (which skips
+# /api/auth/anonymous).
 # ---------------------------------------------------------------------------
 register_session() {
-  local first_id="$1"
   local token cookie
   token="$(uuidgen | tr '[:upper:]' '[:lower:]')"
   cookie="your-fantasy-single-video-buyer-token=${token}"
+  local reg_headers
+  reg_headers="$(mktemp)"
+  trap 'rm -f "$reg_headers"' RETURN
 
-  # STEP 1: guest-first-unlock (unauthenticated, just cookie)
-  local raw status body
-  raw="$(curl -s --compressed -D - -w '\n%{http_code}' -X POST "https://yfantasy.me/api/videos/${first_id}/guest-first-unlock" \
-    -H "Cookie: ${cookie}" \
-    -H "Accept: */*" -H "Accept-Encoding: gzip, deflate" -H "Accept-Language: en-US,en;q=0.9" \
-    -H "Connection: keep-alive" -H "Origin: https://yfantasy.me" -H "Referer: https://yfantasy.me/en" \
-    -H 'sec-ch-ua: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"' \
-    -H "sec-ch-ua-mobile: ?0" -H 'sec-ch-ua-platform: "macOS"' \
-    -H "Sec-Fetch-Dest: empty" -H "Sec-Fetch-Mode: cors" -H "Sec-Fetch-Site: same-origin" \
-    -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36" \
-    --max-time 30 || true)"
-  status="${raw##*$'\n'}"
-  body="${raw%$'\n'*}"
-  if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
-    echo "WARN: registration STEP 1 failed for video ${first_id} with HTTP ${status}" >&2
-    return 1
-  fi
+  local attempt max_attempts=3
+  for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
+    # auth/anonymous (registers guest, returns sessionToken)
+    local raw status body
+    raw="$(curl -s --compressed -D "$reg_headers" -w '\n%{http_code}' -X POST "https://yfantasy.me/api/auth/anonymous" \
+      -H "Content-Type: application/json" -H "Cookie: ${cookie}" \
+      -H "Accept: */*" -H "Accept-Encoding: gzip, deflate" -H "Accept-Language: en-US,en;q=0.9" \
+      -H "Connection: keep-alive" -H "Origin: https://yfantasy.me" -H "Referer: https://yfantasy.me/en" \
+      -H 'sec-ch-ua: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"' \
+      -H "sec-ch-ua-mobile: ?0" -H 'sec-ch-ua-platform: "macOS"' \
+      -H "Sec-Fetch-Dest: empty" -H "Sec-Fetch-Mode: cors" -H "Sec-Fetch-Site: same-origin" \
+      -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36" \
+      -d "{\"token\":\"${token}\",\"language\":\"en\",\"countryCode\":\"VN\"}" --max-time 30 || true)"
+    status="${raw##*$'\n'}"
+    body="${raw%$'\n'*}"
+    if [[ "$status" == "429" ]]; then
+      local retry_after
+      retry_after="$(jq -r '.retryAfterSeconds // 0' <<< "$body" 2>/dev/null || echo 0)"
+      if [[ "$retry_after" -gt 0 ]]; then
+        echo "WARN: registration rate limited; retrying in ${retry_after}s..." >&2
+        sleep "$retry_after"
+      else
+        echo "WARN: registration (auth/anonymous) failed with HTTP 429" >&2
+      fi
+      if [[ $attempt -lt $max_attempts ]]; then continue; fi
+      echo "ERROR: could not register guest session after ${max_attempts} attempt(s)" >&2
+      return 1
+    fi
+    if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
+      echo "WARN: registration (auth/anonymous) failed with HTTP ${status}" >&2
+      echo "  body: $(printf '%s' "$body" | cut -c1-300)" >&2
+      if [[ $attempt -lt $max_attempts ]]; then sleep 2; fi
+      continue
+    fi
 
-  # STEP 2: auth/anonymous (registers guest, returns sessionToken)
-  raw="$(curl -s --compressed -D - -w '\n%{http_code}' -X POST "https://yfantasy.me/api/auth/anonymous" \
-    -H "Content-Type: application/json" -H "Cookie: ${cookie}" \
-    -H "Accept: */*" -H "Accept-Encoding: gzip, deflate" -H "Accept-Language: en-US,en;q=0.9" \
-    -H "Connection: keep-alive" -H "Origin: https://yfantasy.me" -H "Referer: https://yfantasy.me/en" \
-    -H 'sec-ch-ua: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"' \
-    -H "sec-ch-ua-mobile: ?0" -H 'sec-ch-ua-platform: "macOS"' \
-    -H "Sec-Fetch-Dest: empty" -H "Sec-Fetch-Mode: cors" -H "Sec-Fetch-Site: same-origin" \
-    -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36" \
-    -d "{\"token\":\"${token}\",\"language\":\"en\",\"countryCode\":\"VN\"}" --max-time 30 || true)"
-  status="${raw##*$'\n'}"
-  body="${raw%$'\n'*}"
-  if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
-    echo "WARN: registration STEP 2 (auth/anonymous) failed with HTTP ${status}" >&2
-    echo "  body: $(printf '%s' "$body" | cut -c1-300)" >&2
-    return 1
-  fi
+    local session
+    session="$(echo "$body" | sed -n 's/.*"sessionToken":"\([^"]*\)".*/\1/p')"
+    if [[ -z "$session" ]]; then
+      echo "WARN: no sessionToken in auth/anonymous response" >&2
+      if [[ $attempt -lt $max_attempts ]]; then sleep 2; fi
+      continue
+    fi
 
-  local session
-  session="$(echo "$body" | sed -n 's/.*"sessionToken":"\([^"]*\)".*/\1/p')"
-  if [[ -z "$session" ]]; then
-    echo "WARN: no sessionToken in auth/anonymous response" >&2
-    return 1
-  fi
+    echo "${token}" > "$SESSION_FILE"
+    echo "${session}" >> "$SESSION_FILE"
+    echo "Registered guest session (token=${token}, session=${session:0:20}...)" >&2
+    return 0
+  done
 
-  echo "${token}" > "$SESSION_FILE"
-  echo "${session}" >> "$SESSION_FILE"
-  echo "Registered guest session (token=${token}, session=${session:0:20}...)" >&2
-  return 0
+  echo "ERROR: could not register guest session after ${max_attempts} attempt(s)" >&2
+  return 1
 }
 
 # Register once for the first planned video (if there is one).
@@ -212,7 +218,7 @@ FIRST_ID="$(echo "$PLAN" | head -1 | awk '{print $1}')"
 SESSION=""
 TOKEN=""
 if [[ -n "$FIRST_ID" ]]; then
-  if ! register_session "$FIRST_ID"; then
+  if ! register_session; then
     echo "ERROR: could not register guest session; aborting." >&2
     exit 1
   fi

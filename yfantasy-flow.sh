@@ -13,6 +13,10 @@
 # script aborts (non-zero exit) as soon as any step returns a non-2xx HTTP
 # status (except the 402 paywall that ends the `continue` loop).
 #
+# When TOKEN and SESSION are provided (by yfantasy-collect.sh's Option C),
+# the registration step is skipped and the existing session is reused across
+# multiple videos, avoiding per-registration rate limits.
+#
 # The session keeps its original structure, but segment URLs (signedUrl /
 # fallbackUrl / imageUrl) are signed with an expiry and asset keys rotate, so
 # they are dropped. Only these fields are kept; a field the server omits (e.g.
@@ -36,13 +40,13 @@ set -euo pipefail
 VERBOSE=0
 
 # Retry-with-backoff settings for steps that see transient (non-video-specific)
-# failures: 1 (auth), 3 (continue) and 6 (session). Step 4 (claim) never
+# failures: 1 (auth), 3 (continue) and 5 (session). Step 3 (claim) never
 # retries — a non-2xx there means the videoId genuinely doesn't exist /
 # mismatched segment, and must fail immediately, not be retried.
 RETRY_MAX_ATTEMPTS=3   # total attempts, including the first
 RETRY_BASE_DELAY=1     # seconds; doubles each retry (1s, 2s, 4s, ...)
 
-# Upper bound on step 5 unlocks, so the `continue` loop can't run forever if
+# Upper bound on step 4 unlocks, so the `continue` loop can't run forever if
 # the server never answers with a paywall. A guest only ever gets one.
 CONTINUE_MAX_UNLOCKS=10
 
@@ -96,13 +100,13 @@ fi
 
 # request RETRY_MODE LABEL -- <curl args...>
 #   RETRY_MODE: "retry" = retry on non-2xx with exponential backoff, up to
-#               RETRY_MAX_ATTEMPTS total attempts (for steps 1, 2, 3 and 6 —
+#               RETRY_MAX_ATTEMPTS total attempts (for steps 1, 2, 3 and 5 —
 #               those can hit transient server hiccups unrelated to the videoId).
 #               "until-paywall" = like "retry", except HTTP 402 (the paywall)
 #               is an expected answer: it returns 1 right away, without
-#               retrying or exiting, so the step 5 loop can stop.
+#               retrying or exiting, so the step 4 loop can stop.
 #               "no-retry" = fail immediately on the first non-2xx (for step
-#               4 — a non-2xx there is a real, permanent rejection: the video
+#               3 — a non-2xx there is a real, permanent rejection: the video
 #               or segment doesn't exist, so retrying would be pointless).
 # Runs curl and exits the script with an error if every attempt returns a
 # non-2xx HTTP status; the error shows who answered (Cloudflare or the site
@@ -185,21 +189,7 @@ request() {
 }
 
 # ---------------------------------------------------------------------------
-# STEP 1 — Unlock the first segment (unauthenticated, guided)
-#
-# Calls /api/videos/{ID}/guest-first-unlock with just the buyer-token cookie.
-# This primes the anonymous session before registering an account. The server
-# returns the unlocked segment details without requiring a session token.
-# Retries on failure since this is not tied to the videoId being invalid.
-# ---------------------------------------------------------------------------
-request retry "STEP 1: POST /api/videos/${VIDEO_ID}/guest-first-unlock" \
-  -X POST "${BASE}/api/videos/${VIDEO_ID}/guest-first-unlock" \
-  -H "Cookie: ${COOKIE}" \
-  "${BROWSER_HEADERS[@]}" \
-  --max-time 30
-
-# ---------------------------------------------------------------------------
-# STEP 2 — Create the anonymous account (skipped if SESSION was provided)
+# STEP 1 — Create the anonymous account (skipped if SESSION was provided)
 #
 # Registers a guest user keyed by our token and returns a signed `sessionToken`
 # (a ~1 year JWT-like bearer). We capture that token for the authenticated
@@ -207,7 +197,7 @@ request retry "STEP 1: POST /api/videos/${VIDEO_ID}/guest-first-unlock" \
 # being fetched, so it's worth a few attempts before giving up.
 # ---------------------------------------------------------------------------
 if [[ -z "$SESSION" ]]; then
-  request retry "STEP 2: POST /api/auth/anonymous" \
+  request retry "STEP 1: POST /api/auth/anonymous" \
     -X POST "${BASE}/api/auth/anonymous" \
     -H "Content-Type: application/json" \
     -H "Cookie: ${COOKIE}" \
@@ -220,13 +210,13 @@ fi
 AUTH="Authorization: Bearer ${SESSION}"
 
 # ---------------------------------------------------------------------------
-# STEP 3 — Claim single-video purchases
+# STEP 2 — Claim single-video purchases
 #
 # Claims any purchases associated with the buyer token. Returns claimed
 # video count and unlocked segment count. Retries on failure since this is
 # not tied to the videoId being invalid.
 # ---------------------------------------------------------------------------
-request retry "STEP 3: POST /api/me/single-video-purchases/claim" \
+request retry "STEP 2: POST /api/me/single-video-purchases/claim" \
   -X POST "${BASE}/api/me/single-video-purchases/claim" \
   -H "Content-Type: application/json" \
   -H "$AUTH" \
@@ -236,42 +226,42 @@ request retry "STEP 3: POST /api/me/single-video-purchases/claim" \
   --max-time 30
 
 # ---------------------------------------------------------------------------
-# STEP 4 — Claim the free first segment onto the account
+# STEP 3 — Claim the free first segment onto the account
 #
 # Binds the anonymous "first free look" (segment_1) to the now-authenticated
-# guest. Without this the session endpoint in step 6 returns 404
+# guest. Without this the session endpoint in step 5 returns 404
 # VIDEO_NOT_FOUND. The server validates the segmentId: only the real first
 # hidden segment is accepted (claiming e.g. segment_2 returns 400
 # GUEST_FIRST_UNLOCK_SEGMENT_MISMATCH).
-# Note: step 1 (guest-first-unlock, unauthenticated) already unlocks segment_1,
-# so step 4 may return 409 ALREADY_CLAIMED when reusing a session across
-# videos — that is not an error, we simply skip it.
+# Note: when reusing a session across videos, step 3 may return 409
+# ALREADY_CLAIMED since segment_1 was already claimed for a previous video —
+# that is not an error, we simply skip it.
 # No retry here: other non-2xx responses mean the videoId doesn't exist / doesn't
 # match — a real, permanent rejection, not a transient blip — so it must fail
 # immediately.
 # ---------------------------------------------------------------------------
 : > "$HEADERS_FILE"
-step4_raw="$(curl -s --compressed -D "$HEADERS_FILE" -w '\n%{http_code}' -X POST "${BASE}/api/me/guest-first-unlocks/claim" \
+step3_raw="$(curl -s --compressed -D "$HEADERS_FILE" -w '\n%{http_code}' -X POST "${BASE}/api/me/guest-first-unlocks/claim" \
   -H "Content-Type: application/json" \
   -H "$AUTH" \
   -H "Cookie: ${COOKIE}" \
   -d "{\"videoId\":\"${VIDEO_ID}\",\"segmentId\":\"${VIDEO_ID}_segment_1\"}" \
   "${BROWSER_HEADERS[@]}" \
   --max-time 30 || true)"
-step4_status="${step4_raw##*$'\n'}"
-step4_body="${step4_raw%$'\n'*}"
-if [[ "$step4_status" =~ ^2[0-9][0-9]$ ]]; then
-  RESPONSE_BODY="$step4_body"
-elif [[ "$step4_status" == "409" ]]; then
-  echo "WARN: STEP 4: guest-first-unlocks/claim already claimed for this session (skipping; step 1 already unlocked segment_1)" >&2
+step3_status="${step3_raw##*$'\n'}"
+step3_body="${step3_raw%$'\n'*}"
+if [[ "$step3_status" =~ ^2[0-9][0-9]$ ]]; then
+  RESPONSE_BODY="$step3_body"
+elif [[ "$step3_status" == "409" ]]; then
+  echo "WARN: STEP 3: guest-first-unlocks/claim already claimed for this session (skipping; segment_1 was already claimed for a previous video)" >&2
 else
-  echo "ERROR: STEP 4: POST /api/me/guest-first-unlocks/claim failed with HTTP ${step4_status}" >&2
-  echo "  response body: $(printf '%s' "$step4_body" | tr -s '[:space:]' ' ' | cut -c1-300)" >&2
+  echo "ERROR: STEP 3: POST /api/me/guest-first-unlocks/claim failed with HTTP ${step3_status}" >&2
+  echo "  response body: $(printf '%s' "$step3_body" | tr -s '[:space:]' ' ' | cut -c1-300)" >&2
   exit 1
 fi
 
 # ---------------------------------------------------------------------------
-# STEP 5 — Continue through every unlockable hidden segment
+# STEP 4 — Continue through every unlockable hidden segment
 #
 # Each call advances playback and unlocks the next segment. It reports
 # source:"coin", but a fresh guest starts with a 10-coin balance and the
@@ -283,7 +273,7 @@ fi
 # observed here that clear up on a simple retry.
 # ---------------------------------------------------------------------------
 for (( unlock = 1; unlock <= CONTINUE_MAX_UNLOCKS; unlock++ )); do
-  request until-paywall "STEP 5: POST /api/videos/${VIDEO_ID}/continue" \
+  request until-paywall "STEP 4: POST /api/videos/${VIDEO_ID}/continue" \
     -X POST "${BASE}/api/videos/${VIDEO_ID}/continue" \
     -H "Content-Type: application/json" \
     -H "$AUTH" \
@@ -294,15 +284,15 @@ for (( unlock = 1; unlock <= CONTINUE_MAX_UNLOCKS; unlock++ )); do
 done
 
 # ---------------------------------------------------------------------------
-# STEP 6 — Read the session state
+# STEP 5 — Read the session state
 #
 # Returns the whole video: title, tags, the current (public) segment_0 and the
 # list of hidden segments. Every segment, locked or not, carries durationMs
 # and dimensions; only unlocked ones (segment_0 and the segments unlocked in
-# steps 4-5) carry the audio fields.
-# Retries on failure, same rationale as step 2.
+# steps 3-4) carry the audio fields.
+# Retries on failure, same rationale as step 1.
 # ---------------------------------------------------------------------------
-request retry "STEP 6: GET /api/videos/${VIDEO_ID}/session?language=en" \
+request retry "STEP 5: GET /api/videos/${VIDEO_ID}/session?language=en" \
   -X GET "${BASE}/api/videos/${VIDEO_ID}/session?language=en" \
   -H "$AUTH" \
   -H "Cookie: ${COOKIE}" \
