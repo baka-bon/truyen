@@ -137,6 +137,10 @@ PLAN="$(jq -rn --slurpfile stored "$STORED_FILE" --slurpfile feed "$FEED_FILE" -
     end
 ')" || { echo "ERROR: could not compare the feed with ${OUTPUT_FILE}" >&2; exit 1; }
 
+# Limit to 12 videos per run to avoid registration rate limits
+# (site allows 1 free video per registration; rate limits kick in after ~12)
+PLAN="$(echo "$PLAN" | head -n 12)"
+
 PLANNED="$(grep -c . <<< "$PLAN")"
 NEW=0
 REFETCHED=0

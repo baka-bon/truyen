@@ -11,8 +11,8 @@ name: yfantasy collect
 
 on:
   schedule:
-    # 20:00 UTC = 03:00 in Vietnam (UTC+7), the next day.
-    - cron: "0 20 * * *"
+    # 4 times per day, starting at 3AM UTC+7 (20:00, 02:00, 08:00, 14:00 UTC)
+    - cron: "0 2,8,14,20 * * *"
   workflow_dispatch:
     inputs:
       start_id:
