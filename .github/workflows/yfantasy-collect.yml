@@ -91,6 +91,14 @@ jobs:
             '
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Upload yfantasy.json artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yfantasy-json
+          path: yfantasy.json
+          retention-days: 7
+
       - name: Commit and push
         if: ${{ !cancelled() && env.PUBLISH == 'true' }}
         run: |

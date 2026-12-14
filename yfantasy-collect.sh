@@ -161,6 +161,7 @@ while read -r id reason detail; do
     else
       REFETCHED=$((REFETCHED + 1))
     fi
+    echo "Fetched video ${id} successfully." >&2
     continue
   fi
 
