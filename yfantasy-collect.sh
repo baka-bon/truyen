@@ -28,7 +28,7 @@
 #     fields are refreshed too.
 #
 # Each video is fetched with
-#   ./yfantasy-flow.sh <ID> [TOKEN] [SESSION]
+#   ./yfantasy-flow.sh <ID>
 # which must be in quiet mode (VERBOSE=0), so its only stdout output is the
 # one-line session JSON object, already stripped of segment playback URLs and
 # asset keys. A video whose fetch fails is skipped with a warning: a new one
@@ -36,10 +36,9 @@
 # After MAX_CONSECUTIVE_FAILURES failures in a row the run stops fetching,
 # since the site is then most likely down or blocking requests.
 #
-# Registration is done ONCE per run (Option C): a single anonymous account is
-# created and its buyer-token cookie + session token are reused for every
-# video fetch, avoiding the per-registration rate limit. If the session fails
-# mid-run, a new registration is attempted.
+# Each call to yfantasy-flow.sh registers its own fresh anonymous guest (the
+# site allows 1 free video per registration). HTTP 429 rate limits on
+# /api/auth/anonymous are handled by honoring the server's retryAfterSeconds.
 #
 # On exit, the objects fetched THIS run are merged into yfantasy.json (a
 # fetched object replaces the stored one with the same videoId), sorted by
@@ -91,9 +90,7 @@ trap 'rm -rf "$TMP_DIR" "${OUTPUT_FILE}.new"' EXIT
 STORED_FILE="${TMP_DIR}/stored.json"     # yfantasy.json, or [] if none yet
 FEED_FILE="${TMP_DIR}/feed.json"
 FETCHED_FILE="${TMP_DIR}/fetched.ndjson" # one fetched object per line
-SESSION_FILE="${TMP_DIR}/session.txt"    # TOKEN and SESSION for reuse
 : > "$FETCHED_FILE"
-: > "$SESSION_FILE"
 
 if [[ -f "$OUTPUT_FILE" ]]; then
   if ! jq -e 'type == "array"' "$OUTPUT_FILE" >/dev/null 2>&1; then
@@ -145,87 +142,6 @@ NEW=0
 REFETCHED=0
 FAILED=0
 CONSECUTIVE_FAILURES=0
-
-# ---------------------------------------------------------------------------
-# Option C: Register once, reuse session across all videos.
-# We call auth/anonymous once for the first planned video, then pass
-# TOKEN+SESSION to every subsequent yfantasy-flow.sh call (which skips
-# /api/auth/anonymous).
-# ---------------------------------------------------------------------------
-register_session() {
-  local token cookie
-  token="$(uuidgen | tr '[:upper:]' '[:lower:]')"
-  cookie="your-fantasy-single-video-buyer-token=${token}"
-  local reg_headers
-  reg_headers="$(mktemp)"
-  trap 'rm -f "$reg_headers"' RETURN
-
-  local attempt max_attempts=3
-  for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
-    # auth/anonymous (registers guest, returns sessionToken)
-    local raw status body
-    raw="$(curl -s --compressed -D "$reg_headers" -w '\n%{http_code}' -X POST "https://yfantasy.me/api/auth/anonymous" \
-      -H "Content-Type: application/json" -H "Cookie: ${cookie}" \
-      -H "Accept: */*" -H "Accept-Encoding: gzip, deflate" -H "Accept-Language: en-US,en;q=0.9" \
-      -H "Connection: keep-alive" -H "Origin: https://yfantasy.me" -H "Referer: https://yfantasy.me/en" \
-      -H 'sec-ch-ua: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"' \
-      -H "sec-ch-ua-mobile: ?0" -H 'sec-ch-ua-platform: "macOS"' \
-      -H "Sec-Fetch-Dest: empty" -H "Sec-Fetch-Mode: cors" -H "Sec-Fetch-Site: same-origin" \
-      -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36" \
-      -d "{\"token\":\"${token}\",\"language\":\"en\",\"countryCode\":\"VN\"}" --max-time 30 || true)"
-    status="${raw##*$'\n'}"
-    body="${raw%$'\n'*}"
-    if [[ "$status" == "429" ]]; then
-      local retry_after
-      retry_after="$(jq -r '.retryAfterSeconds // 0' <<< "$body" 2>/dev/null || echo 0)"
-      if [[ "$retry_after" -gt 0 ]]; then
-        echo "WARN: registration rate limited; retrying in ${retry_after}s..." >&2
-        sleep "$retry_after"
-      else
-        echo "WARN: registration (auth/anonymous) failed with HTTP 429" >&2
-      fi
-      if [[ $attempt -lt $max_attempts ]]; then continue; fi
-      echo "ERROR: could not register guest session after ${max_attempts} attempt(s)" >&2
-      return 1
-    fi
-    if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
-      echo "WARN: registration (auth/anonymous) failed with HTTP ${status}" >&2
-      echo "  body: $(printf '%s' "$body" | cut -c1-300)" >&2
-      if [[ $attempt -lt $max_attempts ]]; then sleep 2; fi
-      continue
-    fi
-
-    local session
-    session="$(echo "$body" | sed -n 's/.*"sessionToken":"\([^"]*\)".*/\1/p')"
-    if [[ -z "$session" ]]; then
-      echo "WARN: no sessionToken in auth/anonymous response" >&2
-      if [[ $attempt -lt $max_attempts ]]; then sleep 2; fi
-      continue
-    fi
-
-    echo "${token}" > "$SESSION_FILE"
-    echo "${session}" >> "$SESSION_FILE"
-    echo "Registered guest session (token=${token}, session=${session:0:20}...)" >&2
-    return 0
-  done
-
-  echo "ERROR: could not register guest session after ${max_attempts} attempt(s)" >&2
-  return 1
-}
-
-# Register once for the first planned video (if there is one).
-FIRST_ID="$(echo "$PLAN" | head -1 | awk '{print $1}')"
-SESSION=""
-TOKEN=""
-if [[ -n "$FIRST_ID" ]]; then
-  if ! register_session; then
-    echo "ERROR: could not register guest session; aborting." >&2
-    exit 1
-  fi
-  TOKEN="$(head -1 "$SESSION_FILE")"
-  SESSION="$(sed -n '2p' "$SESSION_FILE")"
-fi
-
 while read -r id reason detail; do
   [[ -n "$id" ]] || continue
   case "$reason" in
@@ -235,7 +151,7 @@ while read -r id reason detail; do
   esac
 
   # </dev/null: the loop's stdin is $PLAN, which the flow must not consume.
-  RESPONSE="$("$FLOW_SCRIPT" "$id" "$TOKEN" "$SESSION" </dev/null)"
+  RESPONSE="$("$FLOW_SCRIPT" "$id" </dev/null)"
   STATUS=$?
   if [[ $STATUS -eq 0 ]] && jq -e --arg id "$id" '.videoId == $id' <<< "$RESPONSE" >/dev/null 2>&1; then
     echo "$RESPONSE" >> "$FETCHED_FILE"
