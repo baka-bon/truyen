@@ -47,9 +47,8 @@ CONTINUE_MAX_UNLOCKS=10
 
 BASE="https://yfantasy.me"
 
-# Browser-like headers to avoid Cloudflare bot detection on all requests.
-# These match the headers observed when browsing yfantasy.me in HTTP Toolkit.
-BROWSER_HEADERS=(
+# Standard request headers required by the yfantasy.me API.
+API_HEADERS=(
   -H "Accept: */*"
   -H "Accept-Encoding: gzip, deflate"
   -H "Accept-Language: en-US,en;q=0.9"
@@ -63,17 +62,6 @@ BROWSER_HEADERS=(
   -H "Sec-Fetch-Mode: cors"
   -H "Sec-Fetch-Site: same-origin"
   -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
-)
-
-# Minimal headers required for /api/auth/anonymous registration.
-# Verified: Content-Type + User-Agent + Origin + Referer are enough;
-# sec-ch-ua / Sec-Fetch-* headers are not required for this endpoint.
-# Cookie is added separately at the call site since it depends on TOKEN.
-MINIMAL_HEADERS=(
-  -H "Content-Type: application/json"
-  -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
-  -H "Origin: https://yfantasy.me"
-  -H "Referer: https://yfantasy.me/en"
 )
 
 VIDEO_ID="${1:-}"
@@ -200,9 +188,10 @@ request() {
 # ---------------------------------------------------------------------------
 request retry "STEP 1: POST /api/auth/anonymous" \
   -X POST "${BASE}/api/auth/anonymous" \
+  -H "Content-Type: application/json" \
   -H "Cookie: ${COOKIE}" \
   -d "{\"token\":\"${TOKEN}\",\"language\":\"en\",\"countryCode\":\"VN\"}" \
-  "${MINIMAL_HEADERS[@]}" \
+  "${API_HEADERS[@]}" \
   --max-time 30
 # Pull the bearer token out of the JSON for the next requests.
 SESSION="$(echo "$RESPONSE_BODY" | sed -n 's/.*"sessionToken":"\([^"]*\)".*/\1/p')"
@@ -226,7 +215,7 @@ request no-retry "STEP 2: POST /api/me/guest-first-unlocks/claim" \
   -H "$AUTH" \
   -H "Cookie: ${COOKIE}" \
   -d "{\"videoId\":\"${VIDEO_ID}\",\"segmentId\":\"${VIDEO_ID}_segment_1\"}" \
-  "${BROWSER_HEADERS[@]}" \
+  "${API_HEADERS[@]}" \
   --max-time 30
 
 # ---------------------------------------------------------------------------
@@ -247,7 +236,7 @@ for (( unlock = 1; unlock <= CONTINUE_MAX_UNLOCKS; unlock++ )); do
     -H "Content-Type: application/json" \
     -H "$AUTH" \
     -H "Cookie: ${COOKIE}" \
-    "${BROWSER_HEADERS[@]}" \
+    "${API_HEADERS[@]}" \
     --max-time 30 || break
   [[ "$(jq -r '.outcome' <<< "$RESPONSE_BODY")" == "unlock" ]] || break
 done
@@ -265,7 +254,7 @@ request retry "STEP 4: GET /api/videos/${VIDEO_ID}/session?language=en" \
   -X GET "${BASE}/api/videos/${VIDEO_ID}/session?language=en" \
   -H "$AUTH" \
   -H "Cookie: ${COOKIE}" \
-  "${BROWSER_HEADERS[@]}" \
+  "${API_HEADERS[@]}" \
   --max-time 30
 
 # Strip the session down to the kept fields (see header comment). Filtering
