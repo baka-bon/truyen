@@ -1,63 +1,71 @@
 #!/usr/bin/env bash
 #
-# yfantasy-collect.sh — walk a range of video IDs through yfantasy-flow.sh
-# and collect the resulting video session objects into yfantasy.json, then
-# re-check the audio languages of the videos collected on earlier runs.
+# yfantasy-collect.sh — fetch the yfantasy.me videos that yfantasy.json does
+# not have yet through yfantasy-flow.sh, and re-fetch the stored videos whose
+# audio languages changed.
 #
 # Usage: ./yfantasy-collect.sh [START_ID]
 #
-# Starting video ID is chosen as:
-#   1. START_ID, if given as an argument.
-#   2. Otherwise, if yfantasy.json already exists: one past the highest
-#      videoId found in it (i.e. resume where the last run left off).
-#   3. Otherwise: 10000.
+# Which videos exist is read from the public feed, in a single request that
+# needs no guest account:
+#   GET /api/videos/feed?limit=1000&language=en
+# It lists every published video along with its publicSegment (the same
+# segment_0 stored as currentSegment). Video IDs are not contiguous (e.g.
+# 10088-10140 were skipped: 10087 is followed by 10141), so the IDs to fetch
+# are taken from this list instead of counting up from the last stored ID.
+# A video taken down from the site drops off the list (its session endpoint
+# answers VIDEO_NOT_FOUND as well); its stored object is kept.
 #
-# For each video ID from the starting point up to END_ID (inclusive) this
-# calls
+# Videos fetched, in ascending videoId order:
+#   - START_ID given: every listed video with videoId >= START_ID, stored or
+#     not (a way to force a re-fetch).
+#   - Otherwise: every listed video not in yfantasy.json yet (all of them
+#     when the file doesn't exist).
+#   - Audio check: the site sometimes adds audio languages to existing
+#     videos. Every other stored video whose listed publicSegment has
+#     different audioLanguages or publishedAudioVariant from its stored
+#     currentSegment is re-fetched, so the unlocked hidden segments' audio
+#     fields are refreshed too.
+#
+# Each video is fetched with
 #   ./yfantasy-flow.sh <ID>
-# and expects yfantasy-flow.sh to be in quiet mode (VERBOSE=0), so its only
-# stdout output is the one-line session JSON object, already stripped of
-# segment playback URLs and asset keys.
+# which must be in quiet mode (VERBOSE=0), so its only stdout output is the
+# one-line session JSON object, already stripped of segment playback URLs and
+# asset keys. A video whose fetch fails is skipped with a warning: a new one
+# is tried again on the next run, a re-fetched one keeps its stored object.
+# After MAX_CONSECUTIVE_FAILURES failures in a row the run stops fetching,
+# since the site is then most likely down or blocking requests.
 #
-# As soon as a call fails (yfantasy-flow.sh exits non-zero — e.g. a non-2xx
-# HTTP status at any step, such as VIDEO_NOT_FOUND once the ID range runs
-# past the last real video) the loop stops immediately. Everything collected
-# up to that point is still written out.
+# Each call to yfantasy-flow.sh registers its own fresh anonymous guest (the
+# site allows 1 free video per registration). HTTP 429 rate limits on
+# /api/auth/anonymous are handled by honoring the server's retryAfterSeconds.
 #
-# Audio check: the site sometimes adds audio languages to existing videos.
-# After the loop, every video already in yfantasy.json (and not just fetched
-# by the loop) is looked up in the public feed
-#   GET /api/videos/feed?limit=1&videoId=<ID>
-# which needs no guest account and returns the video's publicSegment — the
-# same segment_0 stored as currentSegment. If its audioLanguages or
-# publishedAudioVariant differ from the stored ones, the video is re-fetched
-# through yfantasy-flow.sh so the
-# unlocked hidden segments' audio fields are refreshed too, and the fresh
-# object replaces the stored one. A video whose lookup or re-fetch fails keeps
-# its stored object (with a warning) and does not stop the run.
+# On exit, the objects fetched THIS run are merged into yfantasy.json (a
+# fetched object replaces the stored one with the same videoId), sorted by
+# videoId, highest first.
 #
-# On exit, JSON objects collected THIS run (new and re-fetched) are written to
-# yfantasy.json, in reversed order (highest videoId first):
-#   - Started via rule 1 (explicit argument) or rule 2 (resumed from an
-#     existing file): this run's results are MERGED into whatever was
-#     already in yfantasy.json (deduped by videoId), so earlier progress is
-#     preserved.
-#   - Started via rule 3 (fell back to 10000, because no file existed yet):
-#     yfantasy.json is written fresh from just this run's results — there is
-#     nothing to merge with (or audio-check) on a from-scratch start.
+# Exit status:
+#   0  every planned fetch succeeded (or there was nothing to fetch).
+#   1  nothing was done, yfantasy.json is untouched: the feed couldn't be
+#      read, yfantasy.json exists but isn't a JSON array, or the merge failed.
+#   2  some fetches failed or weren't tried; what was fetched is still
+#      written to yfantasy.json.
 #
 # Requires: bash, curl, jq
 #
 set -uo pipefail   # no -e: each yfantasy-flow.sh call's exit status is
-                    # inspected explicitly so the loop can stop cleanly
+                    # inspected explicitly so one failure doesn't end the run
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FLOW_SCRIPT="${SCRIPT_DIR}/yfantasy-flow.sh"
 OUTPUT_FILE="${SCRIPT_DIR}/yfantasy.json"
 
-END_ID=10100
+# The feed has no pagination: one request with a limit well above the number
+# of published videos returns all of them.
+FEED_LIMIT=1000
+FEED_URL="https://yfantasy.me/api/videos/feed?limit=${FEED_LIMIT}&language=en"
 
-FEED_URL="https://yfantasy.me/api/videos/feed"
+MAX_CONSECUTIVE_FAILURES=3
 
 if [[ ! -x "$FLOW_SCRIPT" ]]; then
   echo "ERROR: ${FLOW_SCRIPT} not found or not executable" >&2
@@ -68,120 +76,132 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 1
 fi
 
-# Resolve the starting ID (see the three rules in the header comment above)
-# and whether this run's results should be merged into the existing
-# yfantasy.json (rules 1 and 2) or written fresh (rule 3).
-MERGE_MODE=false
+START_ID=""
 if [[ $# -ge 1 ]]; then
   if [[ ! "$1" =~ ^[0-9]+$ ]]; then
     echo "ERROR: START_ID argument must be a non-negative integer, got: $1" >&2
     exit 1
   fi
   START_ID="$1"
-  MERGE_MODE=true
-  echo "Starting from argument: ${START_ID} (will merge into existing ${OUTPUT_FILE}, if any)" >&2
-elif [[ -f "$OUTPUT_FILE" ]]; then
-  LATEST_ID="$(jq -r '[.[].videoId | tonumber] | max' "$OUTPUT_FILE" 2>/dev/null)"
-  if [[ -n "$LATEST_ID" && "$LATEST_ID" =~ ^[0-9]+$ ]]; then
-    START_ID=$((LATEST_ID + 1))
-    MERGE_MODE=true
-    echo "Resuming from ${OUTPUT_FILE} (latest videoId ${LATEST_ID}): starting at ${START_ID}, will merge" >&2
-  else
-    echo "WARNING: could not determine latest videoId from ${OUTPUT_FILE}; starting fresh from 10000" >&2
-    START_ID=10000
+fi
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR" "${OUTPUT_FILE}.new"' EXIT
+STORED_FILE="${TMP_DIR}/stored.json"     # yfantasy.json, or [] if none yet
+FEED_FILE="${TMP_DIR}/feed.json"
+FETCHED_FILE="${TMP_DIR}/fetched.ndjson" # one fetched object per line
+: > "$FETCHED_FILE"
+
+if [[ -f "$OUTPUT_FILE" ]]; then
+  if ! jq -e 'type == "array"' "$OUTPUT_FILE" >/dev/null 2>&1; then
+    echo "ERROR: ${OUTPUT_FILE} is not a JSON array; fix or remove it first" >&2
+    exit 1
   fi
+  cp "$OUTPUT_FILE" "$STORED_FILE"
+  echo "Read $(jq 'length' "$STORED_FILE") stored video(s) from ${OUTPUT_FILE}" >&2
 else
-  START_ID=10000
-  echo "No ${OUTPUT_FILE} found: starting from ${START_ID}" >&2
+  echo "[]" > "$STORED_FILE"
+  echo "No ${OUTPUT_FILE} found: fetching every listed video" >&2
 fi
 
-if [[ "$START_ID" -gt "$END_ID" ]]; then
-  echo "No new IDs to fetch: START_ID (${START_ID}) is already past END_ID (${END_ID})." >&2
+if ! curl -sf --retry 2 --max-time 60 "$FEED_URL" -o "$FEED_FILE" \
+  || ! jq -e '.items | type == "array" and length > 0' "$FEED_FILE" >/dev/null 2>&1; then
+  echo "ERROR: could not read the video list from ${FEED_URL}" >&2
+  exit 1
+fi
+LISTED="$(jq '.items | length' "$FEED_FILE")"
+echo "The feed lists ${LISTED} video(s)." >&2
+if [[ "$LISTED" -ge "$FEED_LIMIT" ]]; then
+  echo "WARN: the feed returned ${FEED_LIMIT} videos, its limit; the list may be cut short, raise FEED_LIMIT" >&2
 fi
 
-TMP_FILE="$(mktemp)"
-trap 'rm -f "$TMP_FILE"' EXIT
+# The videos to fetch, one per line, in ascending videoId order:
+#   <id> new                        listed, not stored (or >= START_ID)
+#   <id> refetch                    stored, >= START_ID
+#   <id> audio <stored> -> <listed> stored, audio fields changed
+PLAN="$(jq -rn --slurpfile stored "$STORED_FILE" --slurpfile feed "$FEED_FILE" --arg start "$START_ID" '
+  def audio: {audioLanguages: (.audioLanguages // []), publishedAudioVariant};
+  ($stored[0] | map({key: .videoId, value: .}) | from_entries) as $have
+  | $feed[0].items
+  | sort_by(.id | tonumber)[]
+  | .id as $id
+  | $have[$id] as $old
+  | if $start != "" and ($id | tonumber) >= ($start | tonumber) then
+      "\($id) \(if $old == null then "new" else "refetch" end)"
+    elif $old == null then
+      if $start == "" then "\($id) new" else empty end
+    elif ($old.currentSegment | audio) != (.publicSegment | audio) then
+      "\($id) audio \($old.currentSegment | audio | tojson) -> \(.publicSegment | audio | tojson)"
+    else
+      empty
+    end
+')" || { echo "ERROR: could not compare the feed with ${OUTPUT_FILE}" >&2; exit 1; }
 
-COLLECTED=0
-for (( id = START_ID; id <= END_ID; id++ )); do
-  echo "Fetching video ${id}..." >&2
+# Limit to 12 videos per run to avoid registration rate limits
+# (site allows 1 free video per registration; rate limits kick in after ~12)
+PLAN="$(echo "$PLAN" | head -n 12)"
 
-  RESPONSE="$("$FLOW_SCRIPT" "$id")"
+PLANNED="$(grep -c . <<< "$PLAN")"
+NEW=0
+REFETCHED=0
+FAILED=0
+CONSECUTIVE_FAILURES=0
+while read -r id reason detail; do
+  [[ -n "$id" ]] || continue
+  case "$reason" in
+    new)     echo "Fetching new video ${id}..." >&2 ;;
+    refetch) echo "Re-fetching video ${id}..." >&2 ;;
+    audio)   echo "Audio info of video ${id} changed: ${detail}; re-fetching..." >&2 ;;
+  esac
+
+  # </dev/null: the loop's stdin is $PLAN, which the flow must not consume.
+  RESPONSE="$("$FLOW_SCRIPT" "$id" </dev/null)"
   STATUS=$?
+  if [[ $STATUS -eq 0 ]] && jq -e --arg id "$id" '.videoId == $id' <<< "$RESPONSE" >/dev/null 2>&1; then
+    echo "$RESPONSE" >> "$FETCHED_FILE"
+    CONSECUTIVE_FAILURES=0
+    if [[ "$reason" == "new" ]]; then
+      NEW=$((NEW + 1))
+    else
+      REFETCHED=$((REFETCHED + 1))
+    fi
+    echo "Fetched video ${id} successfully." >&2
+    continue
+  fi
 
-  if [[ $STATUS -ne 0 ]]; then
-    echo "STOP: yfantasy-flow.sh failed for video ${id} (exit ${STATUS}) — stopping loop." >&2
+  FAILED=$((FAILED + 1))
+  CONSECUTIVE_FAILURES=$((CONSECUTIVE_FAILURES + 1))
+  if [[ "$reason" == "new" ]]; then
+    echo "WARN: yfantasy-flow.sh failed for video ${id} (exit ${STATUS}); it will be tried again next run." >&2
+  else
+    echo "WARN: yfantasy-flow.sh failed for video ${id} (exit ${STATUS}); keeping its stored object." >&2
+  fi
+  if [[ $CONSECUTIVE_FAILURES -ge $MAX_CONSECUTIVE_FAILURES ]]; then
+    echo "STOP: ${CONSECUTIVE_FAILURES} fetches failed in a row — not fetching the remaining videos this run." >&2
     break
   fi
+done <<< "$PLAN"
 
-  # Append this video's JSON object as one line in the temp file.
-  echo "$RESPONSE" >> "$TMP_FILE"
-  COLLECTED=$((COLLECTED + 1))
-done
+NOT_TRIED=$((PLANNED - NEW - REFETCHED - FAILED))
+echo "Planned ${PLANNED} fetch(es): ${NEW} new and ${REFETCHED} re-fetched video(s), ${FAILED} failed, ${NOT_TRIED} not tried." >&2
 
-echo "Collected ${COLLECTED} video(s)." >&2
-
-# jq definition reducing a segment to the audio fields the check compares.
-# Shared by both sides of the comparison so their compact JSON strings match.
-AUDIO_DEF='def audio: {audioLanguages: (.audioLanguages // []), publishedAudioVariant};'
-
-# public_audio_info ID — print the audio fields of the video's public segment,
-# as compact JSON, from its feed entry. Fails if the request fails or the feed
-# answers with a different video (it falls back to another video when the
-# requested one doesn't exist).
-public_audio_info() {
-  local body
-  body="$(curl -sf --retry 2 --max-time 30 "${FEED_URL}?limit=1&language=en&videoId=$1")" || return 1
-  jq -ce --arg id "$1" "${AUDIO_DEF}"'
-    .items[0] | select(.id == $id) | .publicSegment | audio
-  ' <<< "$body"
-}
-
-# Audio check (see the header comment).
-REFETCHED=0
-if [[ "$MERGE_MODE" == "true" && -f "$OUTPUT_FILE" ]]; then
-  echo "Checking audio info of previously collected videos..." >&2
-  while read -r id stored; do
-    if ! current="$(public_audio_info "$id")"; then
-      echo "WARN: could not read the feed entry for video ${id}; skipping its audio check." >&2
-      continue
-    fi
-    [[ "$current" == "$stored" ]] && continue
-
-    echo "Audio info of video ${id} changed: ${stored} -> ${current}; re-fetching..." >&2
-    if ! RESPONSE="$("$FLOW_SCRIPT" "$id")"; then
-      echo "WARN: yfantasy-flow.sh failed for video ${id}; keeping its stored object." >&2
-      continue
-    fi
-    echo "$RESPONSE" >> "$TMP_FILE"
-    REFETCHED=$((REFETCHED + 1))
-  done < <(jq -r --slurpfile fetched "$TMP_FILE" "${AUDIO_DEF}"'
-    ($fetched | map(.videoId)) as $skip
-    | .[]
-    | select(.videoId | IN($skip[]) | not)
-    | "\(.videoId) \(.currentSegment | audio | tojson)"
-  ' "$OUTPUT_FILE")
-  echo "Re-fetched ${REFETCHED} video(s) with changed audio info." >&2
-fi
-
-if [[ $((COLLECTED + REFETCHED)) -eq 0 ]]; then
-  if [[ "$MERGE_MODE" == "true" && -f "$OUTPUT_FILE" ]]; then
-    echo "Nothing new collected; ${OUTPUT_FILE} left unchanged." >&2
-  else
-    echo "[]" > "$OUTPUT_FILE"
-  fi
-elif [[ "$MERGE_MODE" == "true" && -f "$OUTPUT_FILE" ]]; then
-  # Merge this run's new and re-fetched objects into the existing array:
-  # concatenate (new objects first so a re-fetched ID's fresh data wins over
-  # stale data on the same ID), dedupe by videoId, and re-sort descending.
-  jq -s '.[1:] + (.[0] // []) | unique_by(.videoId) | sort_by(.videoId | tonumber) | reverse' \
-    "$OUTPUT_FILE" "$TMP_FILE" > "${OUTPUT_FILE}.new"
-  mv "${OUTPUT_FILE}.new" "$OUTPUT_FILE"
+if [[ $((NEW + REFETCHED)) -eq 0 && -f "$OUTPUT_FILE" ]]; then
+  echo "Nothing new collected; ${OUTPUT_FILE} left unchanged." >&2
 else
-  # Fresh start (rule 3, or no existing file to merge into): slurp the
-  # newline-delimited JSON objects into one array, reversed so the last
-  # successfully fetched video comes first.
-  jq -s 'reverse' "$TMP_FILE" > "$OUTPUT_FILE"
+  # Merge: stored objects first, then the fetched ones, so a fetched object
+  # overwrites the stored one with the same videoId; then sort highest first.
+  if ! jq -s '
+    reduce (.[0][], .[1:][]) as $video ({}; .[$video.videoId] = $video)
+    | [.[]] | sort_by(.videoId | tonumber) | reverse
+  ' "$STORED_FILE" "$FETCHED_FILE" > "${OUTPUT_FILE}.new"; then
+    echo "ERROR: could not merge the fetched videos; ${OUTPUT_FILE} left unchanged." >&2
+    exit 1
+  fi
+  mv "${OUTPUT_FILE}.new" "$OUTPUT_FILE"
+  echo "Wrote $(jq 'length' "$OUTPUT_FILE") item(s) to ${OUTPUT_FILE}" >&2
 fi
 
-echo "Wrote $(jq 'length' "$OUTPUT_FILE") item(s) to ${OUTPUT_FILE}" >&2
+if [[ $((FAILED + NOT_TRIED)) -gt 0 ]]; then
+  echo "ERROR: $((FAILED + NOT_TRIED)) of ${PLANNED} planned fetch(es) did not succeed; see the warnings above." >&2
+  exit 2
+fi

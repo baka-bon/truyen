@@ -1,0 +1,120 @@
+name: yfantasy collect
+
+# Runs yfantasy-collect.sh, which fetches new yfantasy.me videos into
+# yfantasy.json and re-fetches stored ones whose audio languages changed.
+#
+# - Daily on schedule, and manually (optionally re-fetching from a videoId),
+#   on master: the updated yfantasy.json is committed and pushed.
+# - On a push to master that changes the scripts or this workflow: same.
+# - On a pull request that changes them: the scripts run as a check only;
+#   nothing is committed. The job summary shows what would change.
+
+on:
+  schedule:
+    # 4 times per day, starting at 3AM UTC+7 (20:00, 02:00, 08:00, 14:00 UTC)
+    - cron: "0 2,8,14,20 * * *"
+  workflow_dispatch:
+    inputs:
+      start_id:
+        description: "Optional: re-fetch every listed video with videoId >= this"
+        required: false
+        type: string
+  push:
+    branches: [master]
+    paths:
+      - yfantasy-collect.sh
+      - yfantasy-flow.sh
+      - .github/workflows/yfantasy-collect.yml
+  pull_request:
+    paths:
+      - yfantasy-collect.sh
+      - yfantasy-flow.sh
+      - .github/workflows/yfantasy-collect.yml
+
+permissions:
+  contents: read
+
+# One run at a time per branch, so two runs never push to master at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    env:
+      # Commit only from master, and never from a pull request.
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Fails the job when any fetch fails (exit 2) or nothing could be done
+      # (exit 1). The steps below still run after a failure, so the videos
+      # that were fetched get committed, and the job still ends as failed.
+      - name: Collect videos
+        id: collect
+        env:
+          START_ID: ${{ inputs.start_id }}
+        run: ./yfantasy-collect.sh ${START_ID:+"$START_ID"}
+
+      - name: Summarize changes
+        if: ${{ !cancelled() }}
+        env:
+          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
+        run: |
+          {
+            echo "### yfantasy.json"
+            if [[ "$COLLECT_OUTCOME" != "success" ]]; then
+              echo "**Collecting failed: some videos weren't fetched. See the Collect videos log.**"
+              echo
+            fi
+            if [[ "$PUBLISH" != "true" ]]; then
+              echo "_Check run: nothing is committed._"
+            fi
+            echo
+            jq -rn --slurpfile old <(git show HEAD:yfantasy.json 2>/dev/null || echo '[]') \
+                   --slurpfile new yfantasy.json '
+              ($old[0] | map({key: .videoId, value: .}) | from_entries) as $before
+              | [$new[0][] | select($before[.videoId] == null)] as $added
+              | [$new[0][] | select($before[.videoId] != null and $before[.videoId] != .)] as $updated
+              | "\($new[0] | length) videos: \($added | length) new, \($updated | length) updated.",
+                "",
+                ($added | sort_by(.videoId | tonumber)[] | "- new: \(.videoId) \(.title)"),
+                ($updated | sort_by(.videoId | tonumber)[] | "- updated: \(.videoId) \(.title)")
+            '
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload yfantasy.json artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yfantasy-json
+          path: yfantasy.json
+          retention-days: 7
+
+      - name: Commit and push
+        if: ${{ !cancelled() && env.PUBLISH == 'true' }}
+        run: |
+          git add yfantasy.json
+          if git diff --cached --quiet; then
+            echo "yfantasy.json unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update yfantasy"
+          # master may have moved while the videos were being fetched: rebase
+          # this commit onto it and try again.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            echo "Push attempt ${attempt} failed; rebasing onto origin/master..."
+            git pull --rebase origin master
+          done
+          exit 1

@@ -1,5 +1,1415 @@
 [
   {
+    "videoId": "10154",
+    "title": "Something Changed",
+    "tags": [
+      "For all",
+      "Romance",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10154_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 46464,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10154_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 76434,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10154_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 72334,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10154_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 67594,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10154_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 64970,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10153",
+    "title": "Into the Abyss",
+    "tags": [
+      "For man",
+      "Power",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10153_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 35633,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "vi",
+        "th",
+        "pt"
+      ],
+      "speechLanguage": "ja",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10153_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 60326,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "ja",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10153_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 55400,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "ja",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10153_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 77625,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10153_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 107834,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10152",
+    "title": "Shattering of Dao",
+    "tags": [
+      "For all",
+      "Massage",
+      "Wuxia"
+    ],
+    "currentSegment": {
+      "id": "10152_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 30067,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10152_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 58267,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10152_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 58100,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10152_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 64250,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10152_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 79529,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10151",
+    "title": "Perfect Cat",
+    "tags": [
+      "For all",
+      "Romance",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10151_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 47718,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10151_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 64134,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10151_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 69784,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10151_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 58654,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10151_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 55357,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10150",
+    "title": "Almost Gave Up",
+    "tags": [
+      "For all",
+      "Romance",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10150_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 48182,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10150_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 60744,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10150_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 63800,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10150_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 63700,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10150_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 61100,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10149",
+    "title": "Dirty Deal",
+    "tags": [
+      "For all",
+      "Power",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10149_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 32467,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10149_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 52133,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10149_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 49300,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10149_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 54733,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10149_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 69057,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10148",
+    "title": "Full-body Checkup",
+    "tags": [
+      "For all",
+      "Romance",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10148_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 30234,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10148_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 54103,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10148_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 59955,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10148_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 52199,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10148_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 53184,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10147",
+    "title": "Unlimited Service",
+    "tags": [
+      "For all",
+      "Massage",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10147_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 28933,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10147_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 52067,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10147_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 70566,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10147_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 59767,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10147_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 71448,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10146",
+    "title": "Preparation of Dao",
+    "tags": [
+      "For all",
+      "Massage",
+      "Wuxia"
+    ],
+    "currentSegment": {
+      "id": "10146_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 40167,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10146_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 60465,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10146_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 54933,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10146_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 53200,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10146_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 76324,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10145",
+    "title": "Museum Night",
+    "tags": [
+      "For all",
+      "Reverse",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10145_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "single",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 39033,
+      "audioLanguages": [],
+      "speechLanguage": null,
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10145_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "single",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 57667,
+        "audioLanguages": [],
+        "speechLanguage": null,
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10145_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "single",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 52433,
+        "audioLanguages": [],
+        "speechLanguage": null,
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10145_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 59267,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10145_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 64366,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10144",
+    "title": "Paris Encounter",
+    "tags": [
+      "For all",
+      "Romance",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10144_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 41820,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10144_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 58213,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10144_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 55450,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10144_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 53337,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10144_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 53035,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10143",
+    "title": "Double Pleasure",
+    "tags": [
+      "For all",
+      "Power",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10143_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 38685,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "pt"
+      ],
+      "speechLanguage": "ko",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10143_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 58236,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "ko",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10143_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 65551,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "ko",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10143_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 70821,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10143_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 58306,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10142",
+    "title": "Wipe of Love",
+    "tags": [
+      "For all",
+      "Reverse",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10142_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 38290,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "vi",
+        "th",
+        "pt"
+      ],
+      "speechLanguage": "ja",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10142_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 70589,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "ja",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10142_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 68244,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "ja",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10142_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 68941,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10142_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 68934,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10141",
+    "title": "Diamond Service",
+    "tags": [
+      "For all",
+      "Massage",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10141_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 37267,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ko",
+        "vi",
+        "th",
+        "pt"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10141_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 52733,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10141_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 56367,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ko",
+          "vi",
+          "th",
+          "pt"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10141_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 57300,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10141_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 61626,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "videoId": "10087",
+    "title": "Familiar Artwork",
+    "tags": [
+      "For all",
+      "Romance",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10087_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "multi",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 48159,
+      "audioLanguages": [
+        "zh",
+        "en",
+        "ja",
+        "ko",
+        "vi",
+        "th"
+      ],
+      "speechLanguage": "zh",
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10087_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 52756,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "vi",
+          "th"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10087_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "multi",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 53569,
+        "audioLanguages": [
+          "zh",
+          "en",
+          "ja",
+          "ko",
+          "vi",
+          "th"
+        ],
+        "speechLanguage": "zh",
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10087_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 51700,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10087_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 53871,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
     "videoId": "10086",
     "title": "Dangerous Game",
     "tags": [
@@ -21,7 +1431,8 @@
         "en",
         "ko",
         "vi",
-        "th"
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -42,7 +1453,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -62,7 +1474,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -112,7 +1525,8 @@
         "en",
         "ko",
         "vi",
-        "th"
+        "th",
+        "pt"
       ],
       "speechLanguage": "ko",
       "hasHumanSpeech": null
@@ -133,7 +1547,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "ko",
         "hasHumanSpeech": null,
@@ -153,7 +1568,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "ko",
         "hasHumanSpeech": null,
@@ -201,9 +1617,11 @@
       "audioLanguages": [
         "zh",
         "en",
+        "ja",
         "ko",
         "vi",
-        "th"
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -222,9 +1640,11 @@
         "audioLanguages": [
           "zh",
           "en",
+          "ja",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -242,9 +1662,11 @@
         "audioLanguages": [
           "zh",
           "en",
+          "ja",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -295,7 +1717,8 @@
         "ja",
         "ko",
         "vi",
-        "th"
+        "th",
+        "pt"
       ],
       "speechLanguage": "ja",
       "hasHumanSpeech": null
@@ -317,7 +1740,8 @@
           "ja",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "ja",
         "hasHumanSpeech": null,
@@ -338,7 +1762,8 @@
           "ja",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "ja",
         "hasHumanSpeech": null,
@@ -388,7 +1813,8 @@
         "en",
         "ko",
         "vi",
-        "th"
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -409,7 +1835,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -429,7 +1856,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -758,7 +2186,8 @@
         "en",
         "ko",
         "vi",
-        "th"
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -779,7 +2208,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -799,7 +2229,8 @@
           "en",
           "ko",
           "vi",
-          "th"
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -1290,7 +2721,10 @@
       "audioLanguages": [
         "zh",
         "en",
-        "ko"
+        "ko",
+        "vi",
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -1309,7 +2743,10 @@
         "audioLanguages": [
           "zh",
           "en",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -1327,7 +2764,10 @@
         "audioLanguages": [
           "zh",
           "en",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -1788,7 +3228,11 @@
       "audioLanguages": [
         "zh",
         "en",
-        "ko"
+        "ja",
+        "ko",
+        "vi",
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -1807,7 +3251,11 @@
         "audioLanguages": [
           "zh",
           "en",
-          "ko"
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -1825,7 +3273,11 @@
         "audioLanguages": [
           "zh",
           "en",
-          "ko"
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -2031,7 +3483,12 @@
       "audioLanguages": [
         "zh",
         "en",
-        "ko"
+        "ja",
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -2050,7 +3507,12 @@
         "audioLanguages": [
           "zh",
           "en",
-          "ko"
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -2068,7 +3530,12 @@
         "audioLanguages": [
           "zh",
           "en",
-          "ko"
+          "ja",
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -2190,7 +3657,10 @@
         "zh",
         "en",
         "ja",
-        "ko"
+        "ko",
+        "vi",
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -2210,7 +3680,10 @@
           "zh",
           "en",
           "ja",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -2229,7 +3702,10 @@
           "zh",
           "en",
           "ja",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -3405,7 +4881,10 @@
         "zh",
         "en",
         "ja",
-        "ko"
+        "ko",
+        "vi",
+        "th",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -3425,7 +4904,10 @@
           "zh",
           "en",
           "ja",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -3444,7 +4926,10 @@
           "zh",
           "en",
           "ja",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -4901,7 +6386,11 @@
         "zh",
         "en",
         "ja",
-        "ko"
+        "ko",
+        "vi",
+        "th",
+        "es",
+        "pt"
       ],
       "speechLanguage": "zh",
       "hasHumanSpeech": null
@@ -4921,7 +6410,11 @@
           "zh",
           "en",
           "ja",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,
@@ -4940,7 +6433,11 @@
           "zh",
           "en",
           "ja",
-          "ko"
+          "ko",
+          "vi",
+          "th",
+          "es",
+          "pt"
         ],
         "speechLanguage": "zh",
         "hasHumanSpeech": null,

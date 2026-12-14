@@ -23,7 +23,7 @@
 #             speechLanguage, hasHumanSpeech
 # Curly single quotes (‘ ’) in the title are normalized to a plain '.
 #
-# Requires: bash, curl, uuidgen, sed, jq
+# Requires: bash, curl, uuidgen (or Linux's /proc/sys/kernel/random/uuid), sed, jq
 #
 set -euo pipefail
 
@@ -35,9 +35,9 @@ set -euo pipefail
 VERBOSE=0
 
 # Retry-with-backoff settings for steps that see transient (non-video-specific)
-# failures: 1 (auth), 3 (continue) and 4 (session). Step 2 (claim) never
-# retries — a non-2xx there means the videoId genuinely doesn't exist /
-# mismatched segment, and must fail immediately, not be retried.
+# failures: 1 (auth) and 4 (session). Step 2 (claim) never retries — a
+# non-2xx there means the videoId genuinely doesn't exist / mismatched
+# segment, and must fail immediately, not be retried.
 RETRY_MAX_ATTEMPTS=3   # total attempts, including the first
 RETRY_BASE_DELAY=1     # seconds; doubles each retry (1s, 2s, 4s, ...)
 
@@ -47,6 +47,23 @@ CONTINUE_MAX_UNLOCKS=10
 
 BASE="https://yfantasy.me"
 
+# Standard request headers required by the yfantasy.me API.
+API_HEADERS=(
+  -H "Accept: */*"
+  -H "Accept-Encoding: gzip, deflate"
+  -H "Accept-Language: en-US,en;q=0.9"
+  -H "Connection: keep-alive"
+  -H "Origin: https://yfantasy.me"
+  -H "Referer: https://yfantasy.me/en"
+  -H 'sec-ch-ua: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"'
+  -H "sec-ch-ua-mobile: ?0"
+  -H 'sec-ch-ua-platform: "macOS"'
+  -H "Sec-Fetch-Dest: empty"
+  -H "Sec-Fetch-Mode: cors"
+  -H "Sec-Fetch-Site: same-origin"
+  -H "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+)
+
 VIDEO_ID="${1:-}"
 if [[ -z "$VIDEO_ID" ]]; then
   echo "Usage: $0 <VIDEO_ID>" >&2
@@ -55,7 +72,13 @@ fi
 
 # A random per-guest token. It is sent both as a cookie and (at auth time) in the
 # body, and it becomes the identity of the throwaway anonymous account.
-TOKEN="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+# uuidgen isn't installed everywhere (e.g. GitHub's Ubuntu runners), so Linux's
+# kernel UUID source is the fallback.
+if command -v uuidgen >/dev/null 2>&1; then
+  TOKEN="$(uuidgen | tr '[:upper:]' '[:lower:]')"
+else
+  TOKEN="$(cat /proc/sys/kernel/random/uuid)"
+fi
 COOKIE="your-fantasy-single-video-buyer-token=${TOKEN}"
 
 if [[ "$VERBOSE" -eq 1 ]]; then
@@ -67,7 +90,7 @@ fi
 # request RETRY_MODE LABEL -- <curl args...>
 #   RETRY_MODE: "retry" = retry on non-2xx with exponential backoff, up to
 #               RETRY_MAX_ATTEMPTS total attempts (for steps 1 and 4 — those
-#               can hit transient server hiccups unrelated to the videoId).
+#               can hit transient server hiccups or rate limits).
 #               "until-paywall" = like "retry", except HTTP 402 (the paywall)
 #               is an expected answer: it returns 1 right away, without
 #               retrying or exiting, so the step 3 loop can stop.
@@ -75,9 +98,13 @@ fi
 #               2 — a non-2xx there is a real, permanent rejection: the video
 #               or segment doesn't exist, so retrying would be pointless).
 # Runs curl and exits the script with an error if every attempt returns a
-# non-2xx HTTP status. When VERBOSE=1, also prints the label, response body
-# and HTTP status for each attempt as it runs. On success the response body
-# is left in the global $RESPONSE_BODY for the caller to parse.
+# non-2xx HTTP status; the error shows who answered (Cloudflare or the site
+# itself, from the response headers) and the start of the response body.
+# When VERBOSE=1, also prints the label, response body and HTTP status for
+# each attempt as it runs. On success the response body is left in the
+# global $RESPONSE_BODY for the caller to parse.
+HEADERS_FILE="$(mktemp)"
+trap 'rm -f "$HEADERS_FILE"' EXIT
 request() {
   local retry_mode="$1"; shift
   local label="$1"; shift
@@ -101,7 +128,8 @@ request() {
     # timeout — not just a bad HTTP status) from tripping `set -e` and
     # killing the script outright; it falls through to the same retry path
     # below as any other failed attempt instead.
-    raw="$(curl -s -w '\n%{http_code}' "$@" || true)"
+    : > "$HEADERS_FILE"
+    raw="$(curl -s --compressed -D "$HEADERS_FILE" -w '\n%{http_code}' "$@" || true)"
     status="${raw##*$'\n'}"
     body="${raw%$'\n'*}"
     # curl itself failing (connection refused, DNS, timeout) leaves $status
@@ -125,13 +153,27 @@ request() {
     fi
 
     if [[ "$attempt" -lt "$max_attempts" ]]; then
-      delay=$(( RETRY_BASE_DELAY * (2 ** (attempt - 1)) ))
+      # Handle HTTP 429 rate limiting: honor the server's retryAfterSeconds
+      # when provided, otherwise fall back to exponential backoff.
+      local retry_after=0
+      if [[ "$status" == "429" ]]; then
+        retry_after="$(jq -r '.retryAfterSeconds // 0' <<< "$body" 2>/dev/null || echo 0)"
+      fi
+      if [[ "$retry_after" -gt 0 ]]; then
+        delay="$retry_after"
+      else
+        delay=$(( RETRY_BASE_DELAY * (2 ** (attempt - 1)) ))
+      fi
       echo "WARN: ${label} failed with HTTP ${status_display} (attempt ${attempt}/${max_attempts}); retrying in ${delay}s..." >&2
       sleep "$delay"
     fi
   done
 
   echo "ERROR: ${label} failed with HTTP ${status_display} after ${max_attempts} attempt(s)" >&2
+  local headers
+  headers="$(grep -i -E '^(server|cf-mitigated|cf-ray|content-type):' "$HEADERS_FILE" | tr -d '\r' | tr '\n' ' ' || true)"
+  echo "  response headers: ${headers:-<none>}" >&2
+  echo "  response body: $(printf '%s' "$body" | tr -s '[:space:]' ' ' | cut -c1-300)" >&2
   exit 1
 }
 
@@ -141,34 +183,19 @@ request() {
 # Registers a guest user keyed by our token and returns a signed `sessionToken`
 # (a ~1 year JWT-like bearer). We capture that token for the authenticated
 # steps below. Retries on failure: a non-2xx here is not tied to the video
-# being fetched, so it's worth a few attempts before giving up.
+# being fetched, so it's worth a few attempts before giving up. Handles HTTP
+# 429 REGISTRATION_RATE_LIMITED by honoring the server's retryAfterSeconds.
 # ---------------------------------------------------------------------------
 request retry "STEP 1: POST /api/auth/anonymous" \
   -X POST "${BASE}/api/auth/anonymous" \
   -H "Content-Type: application/json" \
   -H "Cookie: ${COOKIE}" \
   -d "{\"token\":\"${TOKEN}\",\"language\":\"en\",\"countryCode\":\"VN\"}" \
+  "${API_HEADERS[@]}" \
   --max-time 30
 # Pull the bearer token out of the JSON for the next requests.
 SESSION="$(echo "$RESPONSE_BODY" | sed -n 's/.*"sessionToken":"\([^"]*\)".*/\1/p')"
 AUTH="Authorization: Bearer ${SESSION}"
-: <<'SAMPLE_RESPONSE_1'
-HTTP 201
-{
-  "userId": "6442139",
-  "email": "guest-<token>@anonymous.local",
-  "displayName": "Guest",
-  "avatarUrl": null,
-  "provider": "email",
-  "isNew": true,
-  "isAnonymous": true,
-  "country": "VN",
-  "language": "en",
-  "sessionToken": "eyJ2ZXJzaW9uIjoxLCJ1c2VySWQiOiI2NDQyMTM5Iiwic2Vzc2lvblZlcnNpb24iOjAsImlzc3VlZEF0IjoxNzkyMzQzNDE0LCJleHBpcmVzQXQiOjE4MjM4Nzk0MTR9.<sig>"
-}
-# sessionToken payload decodes to:
-#   {"version":1,"userId":"6442139","sessionVersion":0,"issuedAt":1792343414,"expiresAt":1823879414}
-SAMPLE_RESPONSE_1
 
 # ---------------------------------------------------------------------------
 # STEP 2 — Claim the free first segment onto the account
@@ -188,23 +215,8 @@ request no-retry "STEP 2: POST /api/me/guest-first-unlocks/claim" \
   -H "$AUTH" \
   -H "Cookie: ${COOKIE}" \
   -d "{\"videoId\":\"${VIDEO_ID}\",\"segmentId\":\"${VIDEO_ID}_segment_1\"}" \
+  "${API_HEADERS[@]}" \
   --max-time 30
-: <<'SAMPLE_RESPONSE_2'
-HTTP 200
-{
-  "videoId": "10054",
-  "unlockedHiddenSegmentCount": 1,
-  "segment": {
-    "id": "10054_segment_1", "segmentIndex": 1, "visibility": "hidden",
-    "mediaType": "video", "aspectRatio": "9:16", "width": 900, "height": 1600,
-    "durationMs": 51247, "audioLanguages": ["zh", "en", "ja", "ko"], "speechLanguage": "zh",
-    "assetKey": "...", "signedUrl": "<expiring>", "fallbackUrl": "<expiring>", ...
-  }
-}
-# Past the last real video -> HTTP 400 {"code":"VIDEO_NOT_FOUND"}
-# Wrong segment (e.g. "<id>_segment_2") -> HTTP 400 {"code":"GUEST_FIRST_UNLOCK_SEGMENT_MISMATCH"}
-# (the script would abort here since 400 is not 2xx)
-SAMPLE_RESPONSE_2
 
 # ---------------------------------------------------------------------------
 # STEP 3 — Continue through every unlockable hidden segment
@@ -223,34 +235,11 @@ for (( unlock = 1; unlock <= CONTINUE_MAX_UNLOCKS; unlock++ )); do
     -X POST "${BASE}/api/videos/${VIDEO_ID}/continue" \
     -H "Content-Type: application/json" \
     -H "$AUTH" \
-    -H "Cookie: ${COOKIE}" --max-time 30 || break
+    -H "Cookie: ${COOKIE}" \
+    "${API_HEADERS[@]}" \
+    --max-time 30 || break
   [[ "$(jq -r '.outcome' <<< "$RESPONSE_BODY")" == "unlock" ]] || break
 done
-: <<'SAMPLE_RESPONSE_3'
-HTTP 200
-{
-  "outcome": "unlock",
-  "source": "coin",
-  "coinBalance": 10,
-  "unlockedHiddenSegmentCount": 2,
-  "nextContinueIndex": 3,
-  "accessExpiresAt": null,
-  "segment": {
-    "id": "10054_segment_2", "segmentIndex": 2, "visibility": "hidden", "durationMs": 49784,
-    "assetKey": "...", "signedUrl": "<expiring>", "fallbackUrl": "<expiring>", ...
-  }
-}
-# The next call, once the balance can't cover the next segment:
-HTTP 402
-{
-  "outcome": "paywall",
-  "requiredCoins": 40,
-  "currentCoinBalance": 10,
-  "coveringPlanCodes": ["unlimited_monthly"],
-  "isCoveredByAnyMonthlyPlan": true,
-  "secondRechargeOfferAvailable": false
-}
-SAMPLE_RESPONSE_3
 
 # ---------------------------------------------------------------------------
 # STEP 4 — Read the session state
@@ -264,32 +253,9 @@ SAMPLE_RESPONSE_3
 request retry "STEP 4: GET /api/videos/${VIDEO_ID}/session?language=en" \
   -X GET "${BASE}/api/videos/${VIDEO_ID}/session?language=en" \
   -H "$AUTH" \
-  -H "Cookie: ${COOKIE}" --max-time 30
-: <<'SAMPLE_RESPONSE_4'
-HTTP 200
-{
-  "videoId": "10054",
-  "title": "No Choice",
-  "tags": ["For all", "Romance", "Classic"],
-  "currentSegment": {
-    "id": "10054_segment_0", "segmentIndex": 0, "visibility": "public",
-    "mediaType": "video", "aspectRatio": "9:16", "width": 900, "height": 1600,
-    "durationMs": 28840, "audioLanguages": ["zh", "en", "ja", "ko"], "speechLanguage": "zh",
-    "assetKey": "...", "imageUrl": "<expiring>", "signedUrl": "<expiring>", "fallbackUrl": "<expiring>", ...
-  },
-  "unlockedHiddenSegmentCount": 2,
-  "nextContinueIndex": 3,
-  "accessExpiresAt": null,
-  "hiddenSegments": [
-    { "id": "10054_segment_1", "segmentIndex": 1, "locked": false, "durationMs": 51247,
-      "signedUrl": "<expiring>", "fallbackUrl": "<expiring>", ... },
-    { "id": "10054_segment_2", "segmentIndex": 2, "locked": false, "durationMs": 49784,
-      "signedUrl": "<expiring>", "fallbackUrl": "<expiring>", ... },
-    { "id": "10054_segment_3", "segmentIndex": 3, "locked": true, "durationMs": 64413, ... },
-    { "id": "10054_segment_4", "segmentIndex": 4, "locked": true, "durationMs": 39521, ... }
-  ]
-}
-SAMPLE_RESPONSE_4
+  -H "Cookie: ${COOKIE}" \
+  "${API_HEADERS[@]}" \
+  --max-time 30
 
 # Strip the session down to the kept fields (see header comment). Filtering
 # entries instead of building new objects preserves the server's key order and

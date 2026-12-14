@@ -23,10 +23,25 @@ if ! git pull; then
 fi
 
 log "STEP 2: ./yfantasy-collect.sh"
-if ! ./yfantasy-collect.sh; then
+./yfantasy-collect.sh
+COLLECT_STATUS=$?
+# Exit 2 means some videos failed but the rest were written: commit and push
+# those, then fail at the end. Any other non-zero exit means nothing was done.
+if [[ $COLLECT_STATUS -ne 0 && $COLLECT_STATUS -ne 2 ]]; then
   echo "ERROR: yfantasy-collect.sh failed" >&2
   exit 1
 fi
+
+# finish MESSAGE — log MESSAGE and exit, failing if some videos weren't fetched.
+finish() {
+  if [[ $COLLECT_STATUS -eq 2 ]]; then
+    echo "ERROR: yfantasy-collect.sh could not fetch some videos (see above)" >&2
+    log "=== yfantasy daily update finished with errors $* ==="
+    exit 1
+  fi
+  log "=== yfantasy daily update finished successfully $* ==="
+  exit 0
+}
 
 log "STEP 3: git add yfantasy.json"
 if ! git add yfantasy.json; then
@@ -36,8 +51,7 @@ fi
 
 if git diff --cached --quiet; then
   log "No changes to commit; skipping commit and push."
-  log "=== yfantasy daily update finished (nothing to push) ==="
-  exit 0
+  finish "(nothing to push)"
 fi
 
 log "STEP 4: git commit"
@@ -52,4 +66,4 @@ if ! git push; then
   exit 1
 fi
 
-log "=== yfantasy daily update finished successfully ==="
+finish "(pushed)"
