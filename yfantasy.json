@@ -1,5 +1,78 @@
 [
   {
+    "videoId": "10160",
+    "title": "Gym Night",
+    "tags": [
+      "For all",
+      "Reverse",
+      "Urban"
+    ],
+    "currentSegment": {
+      "id": "10160_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "single",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 30833,
+      "audioLanguages": [],
+      "speechLanguage": null,
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10160_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "single",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 58900,
+        "audioLanguages": [],
+        "speechLanguage": null,
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10160_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "single",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 60047,
+        "audioLanguages": [],
+        "speechLanguage": null,
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10160_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 51667,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10160_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 57400,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
     "videoId": "10158",
     "title": "Trusted Confidant",
     "tags": [
