@@ -73,6 +73,79 @@
     ]
   },
   {
+    "videoId": "10159",
+    "title": "Dance Partner",
+    "tags": [
+      "For all",
+      "Romance",
+      "Fantasy"
+    ],
+    "currentSegment": {
+      "id": "10159_segment_0",
+      "segmentIndex": 0,
+      "visibility": "public",
+      "publishedAudioVariant": "single",
+      "aspectRatio": "9:16",
+      "width": 900,
+      "height": 1600,
+      "durationMs": 40167,
+      "audioLanguages": [],
+      "speechLanguage": null,
+      "hasHumanSpeech": null
+    },
+    "unlockedHiddenSegmentCount": 2,
+    "hiddenSegments": [
+      {
+        "id": "10159_segment_1",
+        "segmentIndex": 1,
+        "visibility": "hidden",
+        "publishedAudioVariant": "single",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 58500,
+        "audioLanguages": [],
+        "speechLanguage": null,
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10159_segment_2",
+        "segmentIndex": 2,
+        "visibility": "hidden",
+        "publishedAudioVariant": "single",
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600,
+        "durationMs": 62648,
+        "audioLanguages": [],
+        "speechLanguage": null,
+        "hasHumanSpeech": null,
+        "locked": false
+      },
+      {
+        "id": "10159_segment_3",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 3,
+        "durationMs": 53333,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      },
+      {
+        "id": "10159_segment_4",
+        "visibility": "hidden",
+        "locked": true,
+        "segmentIndex": 4,
+        "durationMs": 72865,
+        "aspectRatio": "9:16",
+        "width": 900,
+        "height": 1600
+      }
+    ]
+  },
+  {
     "videoId": "10158",
     "title": "Trusted Confidant",
     "tags": [
